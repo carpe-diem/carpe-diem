@@ -15,7 +15,8 @@ one per TV, on its own local port:
 mkfifo /tmp/adbf; while true; do nc -l 127.0.0.1 6555 </tmp/adbf | nc <tv-ip> 5555 >/tmp/adbf; done
 ```
 
-Then `adb connect 127.0.0.1:6555`, and point CleanYourTV's tools at that transport with
+Or `make tv-living` / `make tv-dormitorio` from this folder (IPs in `hosts.local`, not in git;
+ports 6555 / 6556). Then `adb connect 127.0.0.1:6555`, and point CleanYourTV's tools at that transport with
 `TV_ADB_BINARY=$(which adb) TV_HOST=127.0.0.1:6555`. The relay takes one connection at a time: keep a
 single adb server and don't probe the port with `nc -z` (it eats the listener).
 CleanYourTV's own `tools/relay.py` does the same in Python, if the venv's Python is allowed out.

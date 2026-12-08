@@ -1,0 +1,3 @@
+# Copy to hosts.local and fill in each TV's IP (DHCP can change it: check the router or Cast on 8008)
+TV_LIVING=
+TV_DORMITORIO=
