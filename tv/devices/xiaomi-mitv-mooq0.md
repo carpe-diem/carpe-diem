@@ -34,6 +34,20 @@ the TV is stuck. The key helper is not optional on this model.
   (made for the MOEU0, a Xiaomi). Test it alone, then check SmartTube seeking before keeping it.
 - The trade is worth it: without the helper, Mi traps the TV in Live TV (above).
 
+## Memory
+
+Both sets are `ro.config.low_ram=true` with ~1.7-1.8 GB. Storage is not a problem (2.7 of 11 GB).
+
+- Android 10 (`5135`), 2026-12-08: freezes with no sound, mostly on Live TV and on SmartTube after a
+  long pause; only unplugging helped. In the first three minutes after power-on, lmkd killed 104
+  processes, some again and again (SmartTube 4, Spotify 3, Netflix 3, NordVPN 2), a few at adj 250.
+  Spotify off and NordVPN kept from starting by itself (`choices.md`); cause not yet confirmed.
+- Android 11 (`8835`): 2 kills in the same window.
+- The load average sits near 60 while the CPU is idle: MStar driver threads in D state, not a sign of anything.
+- The logcat buffer is 1 MiB, too small to keep a freeze: `logcat -G 16M` (lost at reboot), and next
+  time don't unplug, connect first.
+- No recents screen (`KEYCODE_APP_SWITCH` does nothing): leave apps with Back, which closes most of them.
+
 ## Other
 
 - `com.google.android.tungsten.setupwraith` owns the saved Wi-Fi network on both sets: never disable

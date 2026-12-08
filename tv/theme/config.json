@@ -12,5 +12,7 @@
     130
   ],
   "handle_view_inputs": true,
-  "key_filter": true
+  "key_filter": true,
+  "show_stats": true,
+  "reduced_motion": true
 }
