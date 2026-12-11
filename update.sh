@@ -75,6 +75,7 @@ grep -qx '~/.config/git/delta.gitconfig' <<<"$(git config --global --get-all inc
 
 # pi auto-loads every extension in ~/.pi/agent/extensions/ (status-footer.ts = its footer line)
 install_tree "$SRC/pi/extensions" "$HOME/.pi/agent/extensions"
+install_tree "$SRC/pi/skills" "$HOME/.pi/agent/skills"
 
 # tv-setup skill: points claude and pi at this checkout's tv/ folder (choices, theme, device notes)
 sed "s#__TV_DIR__#$REPO/tv#g" "$REPO/tv/skill/SKILL.md" >"$tv_skill"
