@@ -26,10 +26,10 @@ On top of it:
 
 | What | Package(s) | Why |
 |---|---|---|
-| Voice assistant | `com.google.android.katniss`, `com.google.android.tv.assistant` | The mic button is used |
+| Voice assistant | `com.google.android.katniss`, `com.google.android.tv.assistant` | The mic button is used. Off on the living-room MOOQ0 (Android 10) to save memory: `devices/xiaomi-mitv-mooq0.md` |
 | Chromecast | `com.google.android.apps.mediashell` | "Cast" from phones |
 | Miracast | `com.xiaomi.wfdsinkhelperservice` | Windows' wireless projection (Win+K). An HDMI cable needs nothing |
-| Firmware updates | `com.xiaomi.mitv.updateservice` | Security patches; run `tools/check.py` after one |
+| Firmware updates | `com.xiaomi.mitv.updateservice` | Security patches; run `tools/check.py` after one. Off on the living-room MOOQ0: Xiaomi has nothing newer for it |
 | Netflix, Prime Video | `com.netflix.ninja`, `com.amazon.amazonvideo.livingroom` | Used |
 | YouTube (official) | `com.google.android.youtube.tv` | Fallback when SmartTube breaks |
 | Play Store and Play Services | | Always |
