@@ -3,6 +3,15 @@
 # The workspace-layout plugin runs it in the IA tab of new workspaces.
 # Enter starts the first one (claude); `s` leaves a plain shell.
 #
+# Without a human at the keyboard (an orchestrator agent opening workspaces):
+#   pick-agent.sh --agent "pilot qa"    start that one at once, no menu (name or number)
+#   PICK_AGENT="pilot qa" pick-agent.sh same, from the environment
+#   echo "pilot qa" > <repo>/.pilot/pick-agent
+#                                       a menu that is already waiting picks it up within a
+#                                       second (the workspace.created hook starts the menu
+#                                       before the orchestrator can do anything else)
+# An unknown name leaves the menu open, so a typo never starts the wrong agent.
+#
 # Agents are the known CLIs found on PATH, plus machine-specific ones from
 # ~/.config/herdr/agents.local (not in the repo), one `name=command` per line:
 #   pilot=PILOT_ENV=local node ~/work/pilot/bin/pilot.mjs
@@ -88,7 +97,34 @@ fi
 
 start() { exec bash -c "${cmds[$1]}"; }
 
+# find_agent <name|number>: index of the matching agent, or empty
+find_agent() {
+  local want="$1" i
+  for i in "${!names[@]}"; do
+    [ "${names[$i]}" = "$want" ] && { echo "$i"; return; }
+  done
+  case "$want" in
+    [1-9]) [ "$want" -le ${#names[@]} ] && echo $((want - 1)) ;;
+  esac
+}
+
+# launch_named <name|number>: start it when it exists (PICK_AGENT_DRY=1 only prints the command)
+launch_named() {
+  local idx; idx=$(find_agent "$1")
+  [ -n "$idx" ] || return 1
+  if [ "${PICK_AGENT_DRY:-0}" = 1 ]; then echo "${cmds[$idx]}"; exit 0; fi
+  start "$idx"
+}
+
 [ ${#names[@]} -eq 0 ] && { echo "no coding agent found"; exit 0; }
+
+if [ "${1:-}" = --agent ]; then
+  launch_named "${2:-}" || { echo "pick-agent: no agent named '${2:-}'" >&2; exit 1; }
+fi
+if [ -n "${PICK_AGENT:-}" ]; then
+  launch_named "$PICK_AGENT" || echo "pick-agent: no agent named '$PICK_AGENT', showing the menu" >&2
+fi
+
 [ ${#names[@]} -eq 1 ] && start 0
 
 printf '\n  Start which agent?\n\n'
@@ -97,8 +133,21 @@ for i in "${!names[@]}"; do
 done
 printf '   s) shell\n\n  > '
 
+pick_file="$root/.pilot/pick-agent"
 while true; do
-  IFS= read -rsn1 key
+  key=""
+  IFS= read -rsn1 -t 1 key
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    # no key yet (timeout) or no terminal: look for an orchestrator's choice, then wait again
+    if [ -f "$pick_file" ]; then
+      choice=$(head -n1 "$pick_file" | tr -d '\r'); rm -f "$pick_file"
+      echo "$choice"
+      launch_named "$choice" || printf '  no agent named "%s"\n  > ' "$choice"
+    fi
+    [ "$rc" -gt 128 ] || sleep 1
+    continue
+  fi
   case "$key" in
     "") start 0 ;;
     s|S) echo; exit 0 ;;
