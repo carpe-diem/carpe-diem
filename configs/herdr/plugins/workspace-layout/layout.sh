@@ -2,6 +2,10 @@
 # Builds the standard tab set in a Herdr workspace, all rooted at its cwd:
 #   IA (agent picker + reviewr) | Services (2x2 shells) | Git (lazygit) | Code (nvim) | Console
 # Linked git worktrees get only IA + Console.
+# A workspace whose label starts with "agent:" is one an orchestrator opened to
+# drive an agent itself: its IA pane stays a plain shell (no agent picker, no
+# reviewr diff pane), so the orchestrator's own command is the only thing typed
+# there and no prompt waits for a key.
 # Only touches a workspace that is still a single pane, so it never clobbers
 # a layout you already arranged (or one restored after a server restart).
 set -euo pipefail
@@ -34,6 +38,15 @@ split() { # pane direction -> prints new pane id
   "$HERDR" pane split "$1" --direction "$2" --cwd "$cwd" --no-focus \
     | "$JQ" -r '.result.pane.pane_id'
 }
+
+label=$("$JQ" -r '.result.workspace.label // empty' <<<"$ws_json")
+if [[ "$label" == agent:* ]]; then
+  "$HERDR" tab rename "$root_tab" IA >/dev/null
+  new_tab Console >/dev/null
+  "$HERDR" tab focus "$root_tab" >/dev/null
+  echo "layout applied to $ws ($cwd), agent workspace: plain shell, no picker or reviewr"
+  exit 0
+fi
 
 # IA: reuse the workspace's initial tab, with reviewr's diff pane on the right.
 # Opened as reviewr's own plugin pane (not `herdr-reviewr` in a plain split) so
