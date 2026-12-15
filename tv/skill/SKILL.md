@@ -10,7 +10,7 @@ files as my decisions, and CleanYourTV's `PROMPT.md` as the procedure and the sa
 
 1. Read `__TV_DIR__/PROMPT.md` and follow it, with `<TV_DIR>` meaning `__TV_DIR__`.
 2. For a smaller job (one app, one button, a check after a firmware update), do only the steps it
-   needs, but still read `choices.md`, `LEARNINGS.md` and the model's `devices/` file first.
+   needs, but still read `choices.md`, `LEARNINGS.md`, `PROBLEMS.md` and the model's `devices/` file first.
 3. Always finish with step 12 of `PROMPT.md`: propose updates to `__TV_DIR__` from what the session
    showed, show the diff, and commit only with my OK. If `__TV_DIR__` has uncommitted changes or is on
    another branch, say so before editing.

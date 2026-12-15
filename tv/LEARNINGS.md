@@ -1,6 +1,7 @@
 # Learnings
 
-Mac-side problems hit while setting up TVs, newest last. Add to it when something new comes up.
+Mac-side problems hit while setting up TVs, newest last (problems on the TVs themselves are in
+`PROBLEMS.md`). Add to it when something new comes up.
 
 ## ADB can't reach the TV: "No route to host"
 

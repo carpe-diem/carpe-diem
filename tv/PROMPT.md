@@ -7,7 +7,8 @@ Claude Code (or another agent with a shell) and replace `<TV_DIR>` with this fol
 
 Set up the Android TV on my network the way my other TVs are: debloated, CleanYourTV's launcher with
 my theme, SmartTube and my apps. My choices are in `<TV_DIR>`: read `choices.md`, `apps.md`,
-`theme/config.json`, `LEARNINGS.md` and the matching file in `devices/` before starting.
+`theme/config.json`, `LEARNINGS.md`, `PROBLEMS.md` and the matching file in `devices/` before
+starting, and run the checks in `PROBLEMS.md` on the TV.
 
 **CleanYourTV's `PROMPT.md` is the procedure and its safety rules win over anything here.** This
 file only adds my defaults and what I learned.
@@ -49,5 +50,5 @@ file only adds my defaults and what I learned.
     ("Connection refused" is the only proof) after I power-cycle the TV. Then tell me to stop the relays.
 12. **Update `<TV_DIR>`.** Propose the changes the session taught: a new `devices/` file or rows in
     it, new answers in `choices.md`, apps in `apps.md`, keys in `theme/config.json`, fixes in
-    `LEARNINGS.md`. Show me the diff and commit only after I say so. The repo is public: no IPs,
+    `LEARNINGS.md` (Mac side) or `PROBLEMS.md` (TV side). Show me the diff and commit only after I say so. The repo is public: no IPs,
     MACs, serials, Wi-Fi or account names, and no backups.
