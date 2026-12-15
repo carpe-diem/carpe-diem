@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the standard tab set in a Herdr workspace, all rooted at its cwd:
-#   IA (agent picker + reviewr) | Services (2x2 shells) | Git (lazygit) | Code (nvim) | Console
+#   IA (agent picker; reviewr only with HERDR_LAYOUT_REVIEWR=1, else cmd+r) | Services (2x2 shells) | Git (lazygit) | Code (nvim) | Console
 # Linked git worktrees get only IA + Console.
 # A workspace whose label starts with "agent:" is one an orchestrator opened to
 # drive an agent itself: its IA pane stays a plain shell (no agent picker, no
@@ -48,9 +48,9 @@ if [[ "$label" == agent:* ]]; then
   exit 0
 fi
 
-# IA: reuse the workspace's initial tab, with reviewr's diff pane on the right.
-# Opened as reviewr's own plugin pane (not `herdr-reviewr` in a plain split) so
-# its toggle (cmd+r) recognizes it and the binary resolves inside the plugin dir
+# IA: reuse the workspace's initial tab. reviewr's diff pane is NOT opened by default: it is
+# heavy on a big repo and nobody asked for it yet; cmd+r (config.toml) toggles it. Set
+# HERDR_LAYOUT_REVIEWR=1 to get the old behaviour of opening it on the right of the IA pane.
 "$HERDR" tab rename "$root_tab" IA >/dev/null
 # pick-agent.sh asks which agent to start (claude, pi, ...; enter = claude)
 picker="$HOME/.config/herdr/scripts/pick-agent.sh"
@@ -59,11 +59,13 @@ if [ -x "$picker" ]; then
 else
   "$HERDR" pane run "$root_pane" claude >/dev/null
 fi
-# (reviewr's auto_open is off in its config, but skip if one is there anyway)
-if ! "$HERDR" pane list --workspace "$ws" | "$JQ" -e '.result.panes[] | select(.label == "reviewr")' >/dev/null; then
+if [ "${HERDR_LAYOUT_REVIEWR:-0}" = 1 ] \
+  && ! "$HERDR" pane list --workspace "$ws" | "$JQ" -e '.result.panes[] | select(.label == "reviewr")' >/dev/null; then
+  # Opened as reviewr's own plugin pane (not `herdr-reviewr` in a plain split) so its toggle
+  # (cmd+r) recognizes it and the binary resolves inside the plugin dir
   "$HERDR" plugin pane open --plugin persiyanov.reviewr --entrypoint pane --placement split \
     --target-pane "$root_pane" --direction right --cwd "$cwd" --no-focus >/dev/null \
-    || echo "reviewr not available, IA tab has claude only" >&2
+    || echo "reviewr not available, IA tab has the agent picker only" >&2
 fi
 
 # Worktree workspaces are short-lived side branches: just IA + Console
